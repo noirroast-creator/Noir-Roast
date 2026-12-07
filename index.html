@@ -11,10 +11,6 @@
   <link rel="stylesheet" href="styles.css?v=20261115a">
 </head>
 <body>
-  <div class="announcement">
-    <p><span aria-hidden="true">&#127881;</span> Join the movement: complete <span data-goal-number>1000</span> orders to get 10% off everyone&rsquo;s order! <span aria-hidden="true">&#127881;</span></p>
-  </div>
-
   <header class="site-header">
     <div class="container header-inner">
       <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu" data-menu-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -41,31 +37,13 @@
     </section>
 
     <div class="container">
-      <section class="progress-card" aria-labelledby="progress-title">
-        <div class="progress-frame"><div class="progress-shape">
-          <div class="progress-head">
-            <h2 id="progress-title">Complete <span data-goal-number>1000</span> orders<br>to get 10% discount</h2>
-            <p class="progress-count"><strong data-orders>0</strong> orders placed <span class="live"><span class="live-dot" aria-hidden="true"></span>Live</span></p>
-          </div>
-          <div class="progress-track" role="progressbar" aria-label="Orders placed toward the goal" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" data-progress>
-            <span class="progress-marker" aria-hidden="true"></span>
-            <span class="progress-fill"></span>
-            <span class="progress-sparks" aria-hidden="true"><i class="spark" style="--x:7%;--y:30%;--s:7px;--d:0.2s"></i><i class="spark" style="--x:17%;--y:66%;--s:6px;--d:1.5s"></i><i class="spark" style="--x:29%;--y:38%;--s:8px;--d:0.8s"></i><i class="spark" style="--x:41%;--y:70%;--s:6px;--d:2.1s"></i><i class="spark" style="--x:52%;--y:32%;--s:7px;--d:0.4s"></i><i class="spark" style="--x:63%;--y:62%;--s:8px;--d:1.2s"></i><i class="spark" style="--x:74%;--y:36%;--s:6px;--d:2.4s"></i><i class="spark" style="--x:85%;--y:64%;--s:7px;--d:0.9s"></i><i class="spark" style="--x:94%;--y:40%;--s:6px;--d:1.8s"></i></span>
-            <span class="progress-tip" aria-hidden="true"></span>
-          </div>
-          <div class="progress-foot">
-            <p>Only <span data-remaining>1000</span> more orders to go! <span class="progress-detail">Progress: <span data-orders>0</span> / <span data-goal-number>1000</span></span></p>
-            <p class="progress-goal"><span data-goal-formatted>1,000</span> goal (10% off)</p>
-          </div>
-        </div></div>
-      </section>
-
       <section class="products" id="shop" aria-label="Shop">
         <article class="product">
           <div class="product-slider" data-slider role="group" aria-roledescription="carousel" aria-label="The Original photos">
             <div class="slider-viewport">
             <div class="slider-track">
               <div class="slide"><img src="assets/product-original-front.webp?v=20261114" alt="NOIR ROAST Peaberry Coffee Beans jar, coated with dark chocolate, 100 g, beside a bowl of beans and dark chocolate" style="object-position: 50% 60%"></div>
+              <div class="slide"><img data-src="assets/product-nutrition.jpg?v=20261207" alt="Noir Roast Dark chocolate coffee shots nutrition information per 100 g and per 30 g serving" style="object-fit: contain; background: #261f1a"></div>
               <div class="slide"><img data-src="assets/product-original-back.webp?v=20261114" alt="Back label of the jar showing ingredients, shelf life and net quantity" style="object-position: 50% 60%"></div>
               <div class="slide"><img data-src="assets/product-original-open.webp?v=20261114" alt="Open jar of NOIR ROAST Peaberry Coffee Beans with chocolate-coated beans in the lid" style="object-position: 50% 60%"></div>
             </div></div>
@@ -80,6 +58,10 @@
             <p class="product-desc">Peaberry coffee beans<br>in a premium glass jar.</p>
             <p class="price"><strong class="price-now">&#8377;1,299</strong> <s class="price-was"><span class="sr-only">Original price </span>&#8377;1,599</s> <span>/ 100 g</span></p>
             <button class="btn btn-dark btn-add" type="button" data-add="The Original" data-id="original" data-price="1299" data-sub="Single jar &middot; 100 g" data-img="assets/product-original-front.webp?v=20261114">Add to bag <span aria-hidden="true">&rarr;</span></button>
+            <button class="product-reviews" type="button" data-reviews-trigger="original" data-product-name="The Original" aria-label="Read reviews for The Original">
+              <span class="review-stars" aria-hidden="true"></span>
+              <span class="review-count" data-review-count>Be the first to review</span>
+            </button>
           </div>
         </article>
         <article class="product">
@@ -87,6 +69,7 @@
             <div class="slider-viewport">
             <div class="slider-track">
               <div class="slide"><img src="assets/product-duo-new.webp" alt="Two NOIR ROAST Peaberry Coffee Beans jars coated with dark chocolate" style="object-position: 50% 60%"></div>
+              <div class="slide"><img data-src="assets/product-nutrition.jpg?v=20261207" alt="Noir Roast Dark chocolate coffee shots nutrition information per 100 g and per 30 g serving" style="object-fit: contain; background: #261f1a"></div>
             </div></div>
             <button class="slider-nav slider-prev" type="button" aria-label="Previous photo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
             <button class="slider-nav slider-next" type="button" aria-label="Next photo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -99,6 +82,10 @@
             <p class="product-desc">Two 100 g glass jars<br>for a richer experience.</p>
             <p class="price"><strong class="price-now">&#8377;2,499</strong> <s class="price-was"><span class="sr-only">Original price </span>&#8377;2,999</s> <span>/ 2 jars</span></p>
             <button class="btn btn-dark btn-add" type="button" data-add="The Duo" data-id="duo" data-price="2499" data-sub="Combo pack &middot; 2 jars" data-img="assets/product-duo-new.webp">Add to bag <span aria-hidden="true">&rarr;</span></button>
+            <button class="product-reviews" type="button" data-reviews-trigger="duo" data-product-name="The Duo" aria-label="Read reviews for The Duo">
+              <span class="review-stars" aria-hidden="true"></span>
+              <span class="review-count" data-review-count>Be the first to review</span>
+            </button>
           </div>
         </article>
       </section>
@@ -110,6 +97,42 @@
           <h2 id="story-title">Not your everyday coffee.</h2>
           <p>Peaberry beans are naturally rounded, with a distinctive shape that sets them apart from the more common <span class="nowrap">flat-sided</span> coffee bean. NOIR ROAST brings this special coffee experience to your cup.</p>
           <a class="btn btn-outline" href="story.html">Learn more <span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </section>
+
+      <section class="customer-reviews" id="reviews" aria-labelledby="customer-reviews-title">
+        <div class="cr-head">
+          <h2 id="customer-reviews-title" class="cr-title">Customer Reviews</h2>
+          <p class="cr-summary">
+            <strong class="cr-avg" data-cr-avg>0.0</strong>
+            <span class="cr-count" data-cr-count>No reviews yet</span>
+          </p>
+        </div>
+
+        <div class="cr-actions">
+          <button class="btn btn-dark cr-write" type="button" data-cr-write>Write a review</button>
+          <button class="cr-icon-btn" type="button" data-cr-filter aria-label="Filter reviews by product" title="Filter by product">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
+          </button>
+          <button class="cr-icon-btn" type="button" data-cr-sort aria-label="Sort reviews" title="Sort reviews">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0l-3-3m3 3l3-3M16 20V4m0 0l-3 3m3-3l3 3"/></svg>
+          </button>
+        </div>
+        <p class="cr-active-filter" data-cr-filter-label hidden></p>
+
+        <div class="cr-carousel" data-cr-carousel>
+          <div class="cr-nav" data-cr-nav>
+            <button class="cr-arrow" type="button" data-cr-prev aria-label="Previous review">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button class="cr-arrow" type="button" data-cr-next aria-label="Next review">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div class="cr-viewport">
+            <div class="cr-track" data-cr-track></div>
+          </div>
+          <p class="cr-empty" data-cr-empty hidden>No reviews yet. Be the first to share your experience!</p>
         </div>
       </section>
     </div>
@@ -164,7 +187,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="config.js?v=20261115a"></script>
   <script src="noir-data.js?v=20261115a"></script>
+  <script src="auth-ui.js?v=20261115a"></script>
   <script src="main.js?v=20261115a"></script>
+  <script src="reviews.js?v=20261115a"></script>
   <script src="product-slider.js?v=20261115a"></script>
   <script src="menu.js?v=20261115a"></script>
 </body>

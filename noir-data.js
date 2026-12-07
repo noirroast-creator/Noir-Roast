@@ -128,11 +128,23 @@
   const myCoupons = () => rpc('my_coupons');
   const checkCoupon = (code) => rpc('check_coupon', { p_code: code });
 
+  /* ---------- Product reviews ---------- */
+  const getReviewSummaries = () => rpc('get_review_summaries');
+  const getProductReviews = (productId) => rpc('get_product_reviews', { p_product_id: productId });
+  const submitProductReview = ({ productId, rating, name, comment }) =>
+    rpc('submit_product_review', {
+      p_product_id: productId,
+      p_rating: rating,
+      p_reviewer_name: name,
+      p_comment: comment,
+    });
+
   window.NoirData = {
     available: Boolean(client),
     getStats, subscribeStats,
     getUser, onAuthChange, sendCode, verifyCode, signOut,
     createPayment, verifyPayment, getMyOrders, getLastShipping,
     gameStatus, gameStart, gameStop, myCoupons, checkCoupon,
+    getReviewSummaries, getProductReviews, submitProductReview,
   };
 })();
