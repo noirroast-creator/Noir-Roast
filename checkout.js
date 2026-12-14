@@ -321,10 +321,18 @@ form.addEventListener('submit', async (event) => {
     submitButton.textContent = 'Confirming your payment\u2026';
     let confirmed = null;
     try { confirmed = await window.NoirData.verifyPayment(result.response); } catch { /* shown below */ }
+    const orderTotal = Number(confirmed ? confirmed.total : payment.amount / 100);
+    if (!window.__noirPurchaseTracked && typeof window.trackMetaEvent === 'function') {
+      window.__noirPurchaseTracked = true;
+      window.trackMetaEvent('Purchase', {
+        value: orderTotal,
+        currency: 'INR',
+      });
+    }
     try { localStorage.removeItem(STORAGE_KEY); if (coupon) localStorage.removeItem(COUPON_KEY); } catch { /* storage unavailable */ }
     $('[data-done-name]').textContent = shipping.name.trim().split(/\s+/)[0];
     $('[data-done-id]').textContent = payment.order_number;
-    $('[data-done-total]').textContent = rupee(Number(confirmed ? confirmed.total : payment.amount / 100));
+    $('[data-done-total]').textContent = rupee(orderTotal);
     $('[data-done-eta]').textContent = formatDeliveryDate(DELIVERY_DAYS);
     const note = $('[data-done-note]');
     note.textContent = confirmed ? '' : `We received your payment (${result.response.razorpay_payment_id}) but couldn\u2019t confirm it on screen. It will show under My Orders shortly. Keep this number if you need help.`;

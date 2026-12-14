@@ -139,6 +139,12 @@
       p_comment: comment,
     });
 
+  window.trackMetaEvent = (eventName, params) => {
+    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+      window.fbq('track', eventName, params);
+    }
+  };
+
   window.NoirData = {
     available: Boolean(client),
     getStats, subscribeStats,

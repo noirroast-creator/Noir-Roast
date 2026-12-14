@@ -149,6 +149,15 @@ const initCart = () => {
       const existing = cart.get(id);
       if (existing) existing.qty = Math.min(existing.qty + 1, 20);
       else cart.set(id, { id, name: add, sub, img, price: Number(price), qty: 1 });
+      if (typeof window.trackMetaEvent === 'function') {
+        window.trackMetaEvent('AddToCart', {
+          content_name: add,
+          content_ids: [id],
+          content_type: 'product',
+          value: Number(price),
+          currency: 'INR',
+        });
+      }
       status.textContent = `${add} added to bag.`;
       render();
       button.textContent = 'Added \u2713';
@@ -173,8 +182,16 @@ const initCart = () => {
     document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
   });
   q('[data-cart-checkout]').addEventListener('click', () => {
+    const checkoutValue = [...cart.values()].reduce((n, i) => n + i.qty * i.price, 0);
+    if (typeof window.trackMetaEvent === 'function') {
+      window.trackMetaEvent('InitiateCheckout', {
+        value: checkoutValue,
+        currency: 'INR',
+      });
+    }
     saveCart(cart);
-    window.location.href = 'checkout.html';
+    // Brief delay so the InitiateCheckout pixel beacon can complete before navigation.
+    window.setTimeout(() => { window.location.href = 'checkout.html'; }, 150);
   });
 
   document.addEventListener('keydown', (event) => {
