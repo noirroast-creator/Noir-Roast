@@ -85,22 +85,27 @@
   };
 
   // customer: { name, email, phone, addr1, addr2, city, state, pin, landmark }; items: [{ id, qty }]
-  // Creates a pending order and a Razorpay order. Prices are worked out on the server.
-  const createPayment = (customer, items, coupon) => callPayments('create', { customer, items, coupon: coupon || null });
+  // Creates a pending order (and a Razorpay order for prepaid). Prices and discounts are worked out on the server.
+  const createPayment = (customer, items, coupon, paymentMethod = 'prepaid') =>
+    callPayments('create', { customer, items, coupon: coupon || null, payment_method: paymentMethod });
   // payment: { razorpay_order_id, razorpay_payment_id, razorpay_signature }
   const verifyPayment = (payment) => callPayments('verify', payment);
 
   // The signed-in customer's own orders, newest first (the database only returns their own).
   const getMyOrders = async () => {
-    const run = (columns) => need()
-      .from('orders')
-      .select(`${columns}, order_items(product_name, quantity, unit_price_inr)`)
-      .eq('payment_status', 'paid')
-      .order('created_at', { ascending: false })
-      .limit(50);
-    let { data, error } = await run('order_number, created_at, status, total_inr, awb_number, carrier_name, tracking_url, shipment_status');
-    // Until the shipping database update has been run, the tracking columns do not exist yet: fall back to the basics.
-    if (error && error.code === '42703') ({ data, error } = await run('order_number, created_at, status, total_inr'));
+    const run = (columns, includeCod) => {
+      let query = need()
+        .from('orders')
+        .select(`${columns}, order_items(product_name, quantity, unit_price_inr)`)
+        .order('created_at', { ascending: false })
+        .limit(50);
+      query = includeCod ? query.or('payment_status.eq.paid,payment_method.eq.cod') : query.eq('payment_status', 'paid');
+      return query;
+    };
+    let { data, error } = await run('order_number, created_at, status, total_inr, payment_method, payment_status, awb_number, carrier_name, tracking_url, shipment_status', true);
+    // Until the shipping or COD database update has been run, fall back gracefully.
+    if (error && error.code === '42703') ({ data, error } = await run('order_number, created_at, status, total_inr, awb_number, carrier_name, tracking_url, shipment_status', false));
+    if (error && error.code === '42703') ({ data, error } = await run('order_number, created_at, status, total_inr', false));
     if (error) throw error;
     return data || [];
   };

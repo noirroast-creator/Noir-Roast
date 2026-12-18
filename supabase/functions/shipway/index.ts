@@ -47,7 +47,7 @@ const isServer = (req: Request, d: Deps) => {
 type Item = { name: string; price: number; quantity: number; sku?: string | null; hsn_code?: string | null; gst_rate?: number | null; weight_g?: number | null };
 type Order = {
   order_number: string; full_name: string; email: string; phone: string; address_line1: string; address_line2?: string | null;
-  landmark?: string | null; city: string; state: string; pin_code: string; total_inr: number; paid_at?: string | null; items: Item[];
+  landmark?: string | null; city: string; state: string; pin_code: string; total_inr: number; payment_method?: string | null; paid_at?: string | null; items: Item[];
 };
 
 // "2026-10-22 15:30:02" in Indian time, which is what a shop in India expects to see in Shipway.
@@ -74,7 +74,7 @@ export const buildPayload = (o: Order): Json => {
   const payload: Json = {
     order_id: o.order_number,
     products,
-    payment_type: 'P', // prepaid: every NOIR ROAST order is paid online
+    payment_type: o.payment_method === 'cod' ? 'C' : 'P', // 'C' = COD, 'P' = Prepaid
     email: o.email,
     discount: '0',
     shipping: '0',

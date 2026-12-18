@@ -106,6 +106,35 @@
             <label for="f-landmark">Landmark</label>
             <input id="f-landmark" name="landmark" type="text" placeholder="Nearby landmark (optional)">
           </div>
+
+          <h3 class="co-subtitle">Payment Method</h3>
+          <div class="co-pay-options" role="radiogroup" aria-label="Payment method">
+            <label class="co-pay-option is-selected" data-pay-option="prepaid">
+              <input type="radio" name="payment_method" value="prepaid" checked>
+              <span class="co-pay-radio" aria-hidden="true"></span>
+              <span class="co-pay-body">
+                <span class="co-pay-head">
+                  <span class="co-pay-title">Pay Online</span>
+                  <span class="co-pay-badge">SAVE 10% &ndash; PREPAID OFFER</span>
+                </span>
+                <span class="co-pay-desc">Get an exclusive 10% OFF on prepaid orders.</span>
+              </span>
+              <span class="co-pay-price" data-pay-price="prepaid"></span>
+            </label>
+
+            <label class="co-pay-option" data-pay-option="cod">
+              <input type="radio" name="payment_method" value="cod">
+              <span class="co-pay-radio" aria-hidden="true"></span>
+              <span class="co-pay-body">
+                <span class="co-pay-head">
+                  <span class="co-pay-title">Cash on Delivery</span>
+                </span>
+                <span class="co-pay-desc">Pay when your order arrives.</span>
+              </span>
+              <span class="co-pay-price" data-pay-price="cod"></span>
+            </label>
+          </div>
+
           <button class="btn btn-dark co-submit" type="submit">Proceed to Payment <span class="co-chev" aria-hidden="true">&rsaquo;</span></button>
           <p class="co-form-error" data-form-error role="alert" hidden></p>
           <p class="co-fineprint">Your details are used only to deliver your order.</p>
@@ -139,6 +168,7 @@
         <div class="co-done-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
         <h2 id="done-title" tabindex="-1">Thank you, <span data-done-name></span></h2>
         <p class="co-done-lead">Your order <strong data-done-id></strong> is confirmed.</p>
+        <p data-done-payment hidden></p>
         <p>Order total <strong data-done-total></strong></p>
         <p>Estimated delivery <strong data-done-eta></strong></p>
         <p class="co-done-note" data-done-note hidden></p>
@@ -168,9 +198,19 @@
         </div>
         <span class="co-free"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>FREE</span>
       </div>
-      <div class="co-discount" data-discount-row hidden>
-        <span>Coupon <b data-discount-code></b></span>
-        <strong data-discount-amount></strong>
+      <div class="co-breakdown">
+        <div class="co-line">
+          <span>Subtotal</span>
+          <strong data-sum-subtotal></strong>
+        </div>
+        <div class="co-discount" data-prepaid-discount-row hidden>
+          <span>Prepaid discount <em>(10% OFF)</em></span>
+          <strong data-prepaid-discount-amount></strong>
+        </div>
+        <div class="co-discount" data-discount-row hidden>
+          <span>Coupon <b data-discount-code></b></span>
+          <strong data-discount-amount></strong>
+        </div>
       </div>
       <div class="co-total"><span>Total</span><strong data-sum-total></strong></div>
       <p class="co-secure">

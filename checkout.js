@@ -40,20 +40,85 @@ const el = (tag, className, text) => {
 const items = loadCart();
 const status = $('[data-status]');
 
-/* ---------- summary ---------- */
+/* ---------- summary & payment method ---------- */
 const COUPON_KEY = 'noir-roast-coupon';
+const PREPAID_DISCOUNT_PERCENT = 10;
 let coupon = null; // { code, percent_off } once checked against the server
 
+const getPaymentMethod = () => {
+  const checked = $('input[name="payment_method"]:checked');
+  return checked && checked.value === 'cod' ? 'cod' : 'prepaid';
+};
+
 const subtotal = () => items.reduce((n, i) => n + i.qty * Number(i.price), 0);
-const discount = () => (coupon ? Math.floor((subtotal() * coupon.percent_off) / 100) : 0);
+const couponDiscountFor = (sub) => (coupon ? Math.floor((sub * coupon.percent_off) / 100) : 0);
+const prepaidDiscountFor = (method, sub) =>
+  (method === 'prepaid' ? Math.floor(((sub - couponDiscountFor(sub)) * PREPAID_DISCOUNT_PERCENT) / 100) : 0);
+const totalFor = (method, sub = subtotal()) =>
+  Math.max(0, sub - couponDiscountFor(sub) - prepaidDiscountFor(method, sub));
+
+const updateSubmitLabel = () => {
+  const btn = $('.co-submit', $('#ship-form'));
+  if (!btn || btn.disabled) return;
+  const method = getPaymentMethod();
+  const total = totalFor(method);
+  const label = method === 'cod'
+    ? `Place COD Order (${rupee(total)}) `
+    : `Pay ${rupee(total)} Online `;
+  btn.replaceChildren(label, el('span', 'co-chev', '\u203A'));
+  const chev = btn.querySelector('.co-chev');
+  if (chev) chev.setAttribute('aria-hidden', 'true');
+};
+
+const renderPaymentOptionPrices = (sub) => {
+  const codTotal = totalFor('cod', sub);
+  const prepaidTotal = totalFor('prepaid', sub);
+  const method = getPaymentMethod();
+
+  const prepaidPriceEl = $('[data-pay-price="prepaid"]');
+  if (prepaidPriceEl) {
+    if (prepaidTotal < codTotal) {
+      prepaidPriceEl.replaceChildren(el('s', '', rupee(codTotal)), ' ', rupee(prepaidTotal));
+    } else {
+      prepaidPriceEl.textContent = rupee(prepaidTotal);
+    }
+  }
+  const codPriceEl = $('[data-pay-price="cod"]');
+  if (codPriceEl) codPriceEl.textContent = rupee(codTotal);
+
+  document.querySelectorAll('[data-pay-option]').forEach((opt) => {
+    opt.classList.toggle('is-selected', opt.dataset.payOption === method);
+  });
+};
+
 const renderTotals = () => {
-  $('[data-sum-total]').textContent = rupee(subtotal() - discount());
+  const sub = subtotal();
+  const method = getPaymentMethod();
+  const couponOff = couponDiscountFor(sub);
+  const prepaidOff = prepaidDiscountFor(method, sub);
+  const finalTotal = totalFor(method, sub);
+
+  const subEl = $('[data-sum-subtotal]');
+  if (subEl) subEl.textContent = rupee(sub);
+
+  const prepaidRow = $('[data-prepaid-discount-row]');
+  if (prepaidRow) {
+    prepaidRow.hidden = method !== 'prepaid' || prepaidOff <= 0;
+    if (!prepaidRow.hidden) {
+      $('[data-prepaid-discount-amount]').textContent = '\u2212' + rupee(prepaidOff);
+    }
+  }
+
   const row = $('[data-discount-row]');
   row.hidden = !coupon;
   if (coupon) {
     $('[data-discount-code]').textContent = coupon.code;
-    $('[data-discount-amount]').textContent = '−' + rupee(discount());
+    $('[data-discount-amount]').textContent = '\u2212' + rupee(couponOff);
   }
+
+  $('[data-sum-total]').textContent = rupee(finalTotal);
+  renderPaymentOptionPrices(sub);
+  updateSubmitLabel();
 };
 
 const renderSummary = () => {
@@ -145,8 +210,14 @@ const ERRORS = {
 };
 const formError = $('[data-form-error]');
 const submitButton = $('.co-submit', form);
-const submitLabel = submitButton.innerHTML;
 const showFormError = (message) => { formError.textContent = message; formError.hidden = !message; };
+
+document.querySelectorAll('input[name="payment_method"]').forEach((radio) => {
+  radio.addEventListener('change', () => {
+    showFormError('');
+    renderTotals();
+  });
+});
 
 /* ---------- account: sign in with an emailed code when "Place order" is pressed ---------- */
 const accountLine = $('[data-account]');
@@ -301,15 +372,63 @@ form.addEventListener('submit', async (event) => {
       applyUser(user);
     }
 
-    submitButton.textContent = 'Starting secure payment\u2026';
+    const paymentMethod = getPaymentMethod();
+    submitButton.textContent = paymentMethod === 'cod' ? 'Placing your COD order\u2026' : 'Starting secure payment\u2026';
     const shipping = Object.fromEntries(new FormData(form).entries());
-    const payment = await window.NoirData.createPayment(shipping, items.map((i) => ({ id: i.id, qty: i.qty })), coupon ? coupon.code : null);
+    const payment = await window.NoirData.createPayment(
+      shipping,
+      items.map((i) => ({ id: i.id, qty: i.qty })),
+      coupon ? coupon.code : null,
+      paymentMethod,
+    );
+
+    const completeOrderScreen = (orderNumber, orderTotal, paymentSummary, noteText) => {
+      if (!window.__noirPurchaseTracked && typeof window.trackMetaEvent === 'function') {
+        window.__noirPurchaseTracked = true;
+        window.trackMetaEvent('Purchase', {
+          value: orderTotal,
+          currency: 'INR',
+        });
+      }
+      try { localStorage.removeItem(STORAGE_KEY); if (coupon) localStorage.removeItem(COUPON_KEY); } catch { /* storage unavailable */ }
+      $('[data-done-name]').textContent = shipping.name.trim().split(/\s+/)[0];
+      $('[data-done-id]').textContent = orderNumber;
+      const donePay = $('[data-done-payment]');
+      if (donePay) {
+        donePay.textContent = paymentSummary;
+        donePay.hidden = !paymentSummary;
+      }
+      $('[data-done-total]').textContent = rupee(orderTotal);
+      $('[data-done-eta]').textContent = formatDeliveryDate(DELIVERY_DAYS);
+      const note = $('[data-done-note]');
+      note.textContent = noteText || '';
+      note.hidden = !noteText;
+      $('[data-step="1"]').hidden = true;
+      $('[data-done]').hidden = false;
+      document.body.classList.add('is-done');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('#done-title').focus({ preventScroll: true });
+    };
+
+    if (paymentMethod === 'cod') {
+      if (payment.payment_method !== 'cod') {
+        throw new Error('cod_not_enabled');
+      }
+      const orderTotal = Number(payment.total);
+      completeOrderScreen(
+        payment.order_number,
+        orderTotal,
+        'Payment: Cash on Delivery (Pending)',
+        `Please keep ${rupee(orderTotal)} ready when your order arrives.`,
+      );
+      return;
+    }
 
     submitButton.textContent = 'Waiting for payment\u2026';
     const result = await payWithRazorpay(payment, shipping);
     if (!result.paid) {
       submitButton.disabled = false;
-      submitButton.innerHTML = submitLabel;
+      updateSubmitLabel();
       submitButton.focus({ preventScroll: true });
       showFormError(result.failure
         ? `Your payment didn\u2019t go through (${result.failure}). Your bag is safe, so you can try again.`
@@ -322,26 +441,12 @@ form.addEventListener('submit', async (event) => {
     let confirmed = null;
     try { confirmed = await window.NoirData.verifyPayment(result.response); } catch { /* shown below */ }
     const orderTotal = Number(confirmed ? confirmed.total : payment.amount / 100);
-    if (!window.__noirPurchaseTracked && typeof window.trackMetaEvent === 'function') {
-      window.__noirPurchaseTracked = true;
-      window.trackMetaEvent('Purchase', {
-        value: orderTotal,
-        currency: 'INR',
-      });
-    }
-    try { localStorage.removeItem(STORAGE_KEY); if (coupon) localStorage.removeItem(COUPON_KEY); } catch { /* storage unavailable */ }
-    $('[data-done-name]').textContent = shipping.name.trim().split(/\s+/)[0];
-    $('[data-done-id]').textContent = payment.order_number;
-    $('[data-done-total]').textContent = rupee(orderTotal);
-    $('[data-done-eta]').textContent = formatDeliveryDate(DELIVERY_DAYS);
-    const note = $('[data-done-note]');
-    note.textContent = confirmed ? '' : `We received your payment (${result.response.razorpay_payment_id}) but couldn\u2019t confirm it on screen. It will show under My Orders shortly. Keep this number if you need help.`;
-    note.hidden = Boolean(confirmed);
-    $('[data-step="1"]').hidden = true;
-    $('[data-done]').hidden = false;
-    document.body.classList.add('is-done');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    $('#done-title').focus({ preventScroll: true });
+    completeOrderScreen(
+      payment.order_number,
+      orderTotal,
+      'Payment: Paid Online',
+      confirmed ? '' : `We received your payment (${result.response.razorpay_payment_id}) but couldn\u2019t confirm it on screen. It will show under My Orders shortly. Keep this number if you need help.`,
+    );
   } catch (err) {
     const known = ERRORS[err && err.message];
     if (err && (err.message === 'not_signed_in' || /jwt/i.test(err.message || ''))) {
@@ -352,9 +457,10 @@ form.addEventListener('submit', async (event) => {
       showFormError(`${COUPON_ERRORS[err.message]} The coupon was removed, so you can pay the full price or try again.`);
     } else if (known) { setError(known[0], known[1]); field(known[0]).focus(); showFormError('Please fix the highlighted field.'); }
     else if (err && err.message === 'razorpay_script') showFormError('We couldn\u2019t load the payment window. Please check your connection and try again.');
-    else showFormError('We couldn\u2019t start your payment just now. Please check your connection and try again. You haven\u2019t been charged.');
+    else if (err && err.message === 'cod_not_enabled') showFormError('Cash on Delivery is not active on the server yet. Please redeploy the razorpay Edge Function in Supabase.');
+    else showFormError('We couldn\u2019t start your order just now. Please check your connection and try again. You haven\u2019t been charged.');
     submitButton.disabled = false;
-    submitButton.innerHTML = submitLabel;
+    updateSubmitLabel();
   }
 });
 

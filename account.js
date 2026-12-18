@@ -73,7 +73,10 @@ const renderOrder = (order) => {
     list.append(row);
   });
   const total = el('div', 'ac-total');
-  total.append(el('span', '', 'Total'), el('strong', '', rupee(order.total_inr)));
+  const totalLabel = order.payment_method === 'cod' && order.payment_status !== 'paid'
+    ? 'Total (COD \u00B7 Pending)'
+    : 'Total';
+  total.append(el('span', '', totalLabel), el('strong', '', rupee(order.total_inr)));
   li.append(top, chip, list);
   const shipping = renderShipping(order);
   if (shipping) li.append(shipping);
